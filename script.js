@@ -207,22 +207,6 @@ mm.add("(max-width: 768px)", () => {
     );
 });
 
-// ---------------- PAGE 2: BRAND & LOGOS ---------------- //
-
-mm.add("(min-width: 0px)", () => {
-  gsap.from(".page2-part1 h1", {
-    y: "100%",
-    opacity: 0,
-    duration: 1.2,
-    ease: "power3.out",
-    scrollTrigger: {
-      trigger: ".page2",
-      start: "top 75%",
-      toggleActions: "play none none reverse",
-    },
-  });
-});
-
 // ---------------- PAGE 3: CASE STUDIES ---------------- //
 
 gsap.utils.toArray(".case-card").forEach((card, index) => {
