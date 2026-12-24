@@ -207,6 +207,91 @@ mm.add("(max-width: 768px)", () => {
     );
 });
 
+// ---------------- PAGE 2: WAVE TITLE & LOGOS ---------------- //
+
+gsap.registerPlugin(SplitText);
+
+gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
+  const heading = document.querySelector(".page2-part1 h1");
+  const split = SplitText.create(heading, { type: "chars" });
+
+  // Moving letters can't share the h1's clipped image, so each letter
+  // gets its own slice of it. The result looks the same as the original.
+  const image = new Image();
+  image.src = getComputedStyle(heading).backgroundImage.slice(5, -2);
+
+  const paintLetters = () => {
+    const width = heading.offsetWidth;
+    const height = heading.offsetHeight;
+    // same maths as "background-size: cover; background-position: center"
+    const scale = Math.max(width / image.width, height / image.height);
+    const bgWidth = image.width * scale;
+    const bgHeight = image.height * scale;
+
+    split.chars.forEach((char) => {
+      const x = (width - bgWidth) / 2 - (char.offsetLeft - heading.offsetLeft);
+      const y = (height - bgHeight) / 2 - (char.offsetTop - heading.offsetTop);
+
+      Object.assign(char.style, {
+        backgroundImage: `url("${image.src}")`,
+        backgroundSize: `${bgWidth}px ${bgHeight}px`,
+        backgroundPosition: `${x}px ${y}px`,
+        backgroundClip: "text",
+        webkitBackgroundClip: "text",
+        // extra paint room so tight letter-spacing doesn't crop letters
+        padding: "0.05em 0.08em",
+        margin: "-0.05em -0.08em",
+      });
+    });
+
+    heading.style.backgroundImage = "none";
+  };
+
+  image.onload = () => document.fonts.ready.then(paintLetters);
+  window.addEventListener("resize", paintLetters);
+
+  // Wrap each logo so GSAP moves the wrapper, leaving the img's
+  // own opacity and hover effect untouched.
+  const logos = gsap.utils.toArray(".page2-part2 img").map((img) => {
+    const wrap = document.createElement("div");
+    wrap.style.cssText = "display:flex;justify-content:center;align-items:center;width:100%";
+    img.before(wrap);
+    wrap.append(img);
+    return wrap;
+  });
+
+ gsap
+  .timeline({
+    scrollTrigger: {
+      trigger: ".page2",
+      start: "top 85%",
+      end: "top 20%",
+      scrub: 2,
+    },
+  })
+  .from(split.chars, {
+    yPercent: 110,
+    rotation: 5,
+    opacity: 0,
+    duration: 1,
+    stagger: 0.12,
+    ease: "power2.out",
+  })
+  .from(
+    logos,
+    {
+      y: 30,
+      opacity: 0,
+      duration: 1,
+      stagger: 0.12,
+      ease: "power2.out",
+    },
+    "-=0.4",
+  );
+
+  return () => window.removeEventListener("resize", paintLetters);
+});
+
 // ---------------- PAGE 3: CASE STUDIES ---------------- //
 
 gsap.utils.toArray(".case-card").forEach((card, index) => {
